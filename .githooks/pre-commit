@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+# 这个 pre-commit hook 只限制“已暂存”的 C/C++ 源码格式。
+# 不跑构建，不跑测试，不检查文档、资源、CMake、Python、third_party 或 build 目录。
+# 触发范围来自下面的 git diff --cached 过滤条件：
+#   - 只看新增、复制、修改、重命名的暂存文件（ACMR）
+#   - 只看 .c/.cc/.cpp/.cxx/.h/.hh/.hpp/.hxx
+#   - 排除 third_party/** 和 build*/**
+# 如果格式不符合 clang-format，提交会被拒绝；修正后重新 git add 再提交。
+# 临时绕过可用 git commit --no-verify，但正式提交不建议绕过。
+
+if ! command -v clang-format >/dev/null 2>&1; then
+    echo "pre-commit: clang-format not found" >&2
+    exit 1
+fi
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- \
+    '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hh' '*.hpp' '*.hxx' \
+    ':!third_party/**' ':!build*/**')
+
+if [ -z "$files" ]; then
+    exit 0
+fi
+
+failed=0
+for file in $files; do
+    [ -f "$file" ] || continue
+    if ! clang-format --dry-run --Werror "$file" >/dev/null 2>&1; then
+        echo "clang-format check failed: $file" >&2
+        failed=1
+    fi
+done
+
+if [ "$failed" -ne 0 ]; then
+    echo "Run clang-format on the listed files, then git add them again." >&2
+    exit 1
+fi

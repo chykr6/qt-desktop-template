@@ -1,0 +1,45 @@
+{
+  "qt5_15_2_msvc2019_x86": {
+    "qtver": "qt5_15_2",
+    "qtDir": "C:/Qt/5.15.2/msvc2019",
+    "toolchain": "msvc",
+    "arch": "x86",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  },
+  "qt5_15_2_msvc2019_x64": {
+    "qtver": "qt5_15_2",
+    "qtDir": "C:/Qt/5.15.2/msvc2019_64",
+    "toolchain": "msvc",
+    "arch": "x64",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  },
+  "qt5_15_2_mingw81_x64": {
+    "qtver": "qt5_15_2",
+    "qtDir": "C:/Qt/5.15.2/mingw81_64",
+    "toolchain": "mingw",
+    "arch": "x64",
+    "compilerBinDir": "C:/Qt/Tools/mingw810_64/bin",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  },
+  "qt6_8_3_msvc2022_x64": {
+    "qtver": "qt6_8_3",
+    "qtDir": "C:/Qt/6.8.3/msvc2022_64",
+    "toolchain": "msvc",
+    "arch": "x64",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  },
+  "qt5_15_2_clang_64": {
+    "qtver": "qt5_15_2",
+    "qtDir": "/Users/you/Qt/5.15.2/clang_64",
+    "toolchain": "clang",
+    "arch": "x64",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  },
+  "qt6_8_3_macos_arm64": {
+    "qtver": "qt6_8_3",
+    "qtDir": "/Users/you/Qt/6.8.3/macos",
+    "toolchain": "clang",
+    "arch": "arm64",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  }
+}
