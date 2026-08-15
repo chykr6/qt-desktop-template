@@ -1,8 +1,8 @@
 set(APP_DISPLAY_NAME "Qt Desktop Template" CACHE STRING "Human-readable application name")
 set(APP_ORGANIZATION_NAME "Example Organization" CACHE STRING "Organization name used by the application")
 set(APP_ORGANIZATION_DOMAIN "example.org" CACHE STRING "Organization domain used by the application")
-set(APP_CONFIG_FILE_NAME "template_app.ini" CACHE STRING "INI file name written next to the executable")
-set(APP_TRANSLATION_PREFIX "template_app" CACHE STRING "Translation file prefix, for example template_app_en.qm")
+set(APP_CONFIG_FILE_NAME "qt_desktop_template.ini" CACHE STRING "INI file name written next to the executable")
+set(APP_TRANSLATION_PREFIX "qt_desktop_template" CACHE STRING "Translation file prefix, for example qt_desktop_template_en.qm")
 set(APP_PRODUCT_SOURCE_DIR "${CMAKE_SOURCE_DIR}/app/template_app" CACHE PATH "Active product application directory")
 set(APP_PRODUCT_DIR "${APP_PRODUCT_SOURCE_DIR}" CACHE PATH "Deprecated alias for APP_PRODUCT_SOURCE_DIR")
 

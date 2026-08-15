@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  tools-smoke:
+    name: Tools smoke
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Compile Python tools
+        shell: pwsh
+        run: python -m compileall tools
+
+      - name: Run Python tool tests
+        shell: pwsh
+        run: python -m unittest discover -s tools/tests -p "test_*.py"
+
+      - name: Check local-only files are not tracked
+        shell: pwsh
+        run: |
+          $tracked = git ls-files CMakeUserPresets.json tools/kits.local.json
+          if ($tracked) {
+            Write-Error "Local-only files are tracked:`n$tracked"
+          }

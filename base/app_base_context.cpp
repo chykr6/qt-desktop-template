@@ -18,11 +18,11 @@
 #endif
 
 #ifndef APP_CONFIG_FILE_NAME
-#define APP_CONFIG_FILE_NAME "template_app.ini"
+#define APP_CONFIG_FILE_NAME "qt_desktop_template.ini"
 #endif
 
 #ifndef APP_TRANSLATION_PREFIX
-#define APP_TRANSLATION_PREFIX "template_app"
+#define APP_TRANSLATION_PREFIX "qt_desktop_template"
 #endif
 
 namespace {

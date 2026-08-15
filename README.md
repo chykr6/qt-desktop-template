@@ -1,13 +1,16 @@
 # Qt Desktop Template
 
+[![CI](https://github.com/chykr6/qt-desktop-template/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chykr6/qt-desktop-template/actions/workflows/ci.yml)
+
 独立的 Qt Widgets 桌面应用模板，适合从零创建带基础日志、配置、本地化和跨平台打包能力的 Qt 工具。
 
 ## 目录
 
 - `base/`：通用 Qt 基础库及其 non-UI 测试。
-- `app/template_app/`：最小示例产品，包含菜单、工具栏、状态栏、日志、Preferences、About 和 Release Notes。
+- `app/template_app/`：可直接构建的最小 Qt Widgets 应用壳层，供新产品替换或扩展。
 - `tools/`：kit、CMake Presets、构建、测试、安装和发布脚本。
 - `third_party/`：模板所需的已存在第三方基础依赖。
+- `docs/`：agent 规则、复用技巧、构建流程、代码风格和提交规范。
 
 ## 配置
 
@@ -19,7 +22,7 @@
 python tools\presets.py generate
 ```
 
-产品目录通过 `APP_PRODUCT_SOURCE_DIR` 配置，默认是 `app/template_app`。产品名称、组织名、域名、配置文件名、翻译前缀和版本号均可通过 CMake 变量覆盖。
+产品目录通过 `APP_PRODUCT_SOURCE_DIR` 配置，默认是 `app/template_app`。产品名称、组织名、域名、配置文件名、翻译前缀和日志选项均可通过 CMake 变量覆盖；版本号在根 `CMakeLists.txt` 的 `project(...)` 中维护。
 
 ## 构建和测试
 

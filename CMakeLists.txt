@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(template_app VERSION 0.1.0 LANGUAGES CXX)
+project(qt_desktop_template VERSION 0.1.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CTest)
@@ -31,8 +31,8 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Widgets Svg Test)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Widgets Svg Test)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Widgets Test)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Widgets Test)
 
 if(NOT EXISTS "${APP_PRODUCT_SOURCE_DIR}/CMakeLists.txt")
     message(FATAL_ERROR "APP_PRODUCT_SOURCE_DIR must point to an application directory with CMakeLists.txt: ${APP_PRODUCT_SOURCE_DIR}")

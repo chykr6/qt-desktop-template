@@ -5,12 +5,9 @@
 #include "base/app_base_high_dpi_policy.h"
 #include "base/app_base_localization.h"
 #include "base/app_base_logger.h"
-#include "base/app_base_style.h"
-#include "product/preferences/product_preferences.h"
 
 #include <QApplication>
 #include <QFont>
-#include <QIcon>
 
 #include <spdlog/spdlog.h>
 
@@ -33,9 +30,8 @@ int main(int argc, char* argv[]) {
     QApplication::setOrganizationDomain(AppBaseContext::organizationDomain());
     QApplication::setFont(applicationFont());
 
-    AppBaseFileLogger::install(ProductPreferences::logRetentionDays());
+    AppBaseFileLogger::install();
     AppBaseLocalization::installTranslator(app);
-    AppBaseStyle::apply(app, QStringLiteral(":/style.qss"));
 
     auto logger = AppBaseLogger::category(AppBaseLogger::appCategory());
     if (logger) {
