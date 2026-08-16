@@ -2,7 +2,7 @@
 
 日期：2026-06-10
 
-本文说明模板 `base/` 日志基础设施怎么用。当前实现只提供基础 logger 安装、文件落地、导出、保留期清理和通用 logger facade；具体产品的业务日志分类和业务事件应由产品 app 层接入。
+本文说明共享 `base/` 日志基础设施怎么用。当前实现只提供基础 logger 安装、文件落地、导出、保留期清理和通用 logger facade；具体产品的业务日志分类和业务事件应由产品 app 层接入。
 
 ## 当前能力
 
@@ -72,7 +72,7 @@ APP_LOG_OWN_CONSOLE
 - Release / MinSizeRel：`APP_LOG_LEVEL=INFO`，`APP_LOG_CONSOLE=OFF`。
 - Windows Debug / RelWithDebInfo 默认 `APP_LOG_OWN_CONSOLE=ON`，Release / MinSizeRel 默认 `OFF`。
 
-Windows 上需要注意：如果 executable 使用 `WIN32` GUI 子系统，即使安装 stdout console sink，PowerShell / cmd 里也不一定能看到输出。因此产品 exe target 应让 `APP_LOG_CONSOLE=ON` 的构建使用 console 子系统，让终端输出真实可见；`APP_LOG_CONSOLE=OFF` 的 Release 构建继续使用 GUI 子系统。
+Windows 上需要注意：如果可执行文件使用 `WIN32` GUI 子系统，即使安装标准输出控制台 sink，PowerShell / cmd 中也不一定能看到输出。因此产品 exe target 应让 `APP_LOG_CONSOLE=ON` 的构建使用控制台子系统，让终端输出真实可见；`APP_LOG_CONSOLE=OFF` 的 Release 构建继续使用 GUI 子系统。
 
 可以在构建时覆盖：
 
@@ -130,7 +130,7 @@ if (log) {
 
 应该记录：
 
-- workflow 边界：begin / success / failed。
+- 工作流边界：begin / success / failed。
 - 输入摘要：路径、业务对象 id/name、计数、设备名。
 - 失败诊断：error message、failed step、expected/actual response。
 - 用户现场复现需要的上下文。
@@ -152,7 +152,7 @@ base 层能稳定做到：
 - 查询当前日志等级：`AppBaseFileLogger::currentLogLevelName()`。
 - 用 `AppBaseLogger::category(...)` 获取分类 logger。
 
-不能指望 base 自动产生完整业务事件。业务事件接入应在产品 app 层按 workflow 边界补充。
+不能指望 base 自动产生完整业务事件。业务事件接入应在产品 app 层按工作流边界补充。
 
 ## 不要回退的边界
 

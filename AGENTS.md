@@ -1,15 +1,17 @@
 # AGENTS.md
 
-本文件只放模板仓库中的 agent 执行规则和稳定入口。详细的规则放在 `.agents/rules/`，知识类文档放在 `docs/`。不在文档里维护会过期的动态状态，需要追溯进度时看 `git log`。
+本文件只放当前仓库的 agent 执行规则和稳定入口。详细规则放在 `.agents/rules/`，工程知识放在 `docs/`。不在文档里维护会过期的动态状态，需要追溯时看 `git log`。
 
 ## 必读入口
 
 - 仓库入口：`README.md`
 - agent 上下文与规则：`.agents/README.md`
+- Agent 上下文加载入口：`.agents/context/README.md`
 - 文档地图：`docs/README.md`
 - base 工程资产：`docs/base/README.md`
 - 构建测试工作流：`docs/base/workflow/build-workflow.md`
-- 模板复用指南：`docs/base/workflow/reuse-guide.md`
+- 工程复用指南：`docs/base/workflow/reuse-guide.md`
+- 文档边界：`docs/base/documentation-boundaries.md`
 
 ## 协作规则
 
@@ -35,8 +37,12 @@
   - README 只做地图，不写百科。
   - 仓库自己的文档统一用中文描述。
   - 稳定规则放 `.agents/rules/`，知识类资料放 `docs/`。
-  - 产品资料放 `docs/products/<product>/`，仅在产品仓库需要时创建。
+  - 文档边界和复用后的交接见 `.agents/rules/documentation.md`。
+  - 产品资料放 `docs/products/<product>/`，仅在产品需要时创建。
   - 过期资料不继续维护；需要追溯时查 Git 历史。
+- TODO：
+  - 代码中的 TODO/FIXME 允许保留，但按 `.agents/rules/todo.md` 写成可追踪、可执行的任务。
+  - 不在 `.agents/context/` 或文档中维护动态待办镜像。
 - 输出：
   - 例行进度更新保持很短。
   - 文档整理、设计讨论、仓库结构调整类任务，按阶段输出；用户要求一口气执行时再连续完成。

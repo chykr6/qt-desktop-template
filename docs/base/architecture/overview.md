@@ -30,9 +30,9 @@ APP_LOG_CONSOLE
 APP_LOG_OWN_CONSOLE
 ```
 
-这些是模板接口，不是业务配置。新产品复用模板时应替换这些值，但不应把产品专用 key 或产品功能开关下沉到 `base`。
+这些是共享工程接口，不是业务配置。产品应通过产品选项覆盖这些值，但不应把产品专用 key 或产品功能开关下沉到 `base`。
 
-`APP_PRODUCT_DIR` 只用于顶层工程选择当前产品目录（相对仓库根或绝对路径，例如 `app/template_app`），不会编译进 `qt_base`。
+`APP_PRODUCT_DIR` 只用于顶层工程选择当前产品目录（相对仓库根或绝对路径）。模板仓库默认使用 `app/template_app`，不会编译进 `qt_base`。
 
 ## 代码职责
 
@@ -76,7 +76,7 @@ APP_LOG_OWN_CONSOLE
 
 ## 当前注意点
 
-- `AppBaseContext` 内有旧模板默认值，正常产品构建应通过 CMake `APP_*` 定义覆盖。
+- `AppBaseContext` 内有示例默认值，正常产品构建应通过 CMake `APP_*` 定义覆盖。
 - `AppBaseFileLogger::exportLogs()` 使用应用翻译前缀生成导出目录，避免绑定具体产品名。
 - `AppBaseLocalization` 和 `AppBaseStyle` 使用配置文件里的 `general/language`、`general/theme`。这些是通用应用外观设置，不应扩展成产品业务设置仓库。
 

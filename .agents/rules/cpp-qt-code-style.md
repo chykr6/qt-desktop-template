@@ -110,7 +110,7 @@ const int itemIndex = dataIndex.itemIndex;
 
 ## Qt 兼容性
 
-- 模板支持矩阵：Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），默认用 Qt 5.15.2 构建 x64。
+- 当前工程支持矩阵：Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），默认用 Qt 5.15.2 构建 x64。
 - 优先使用两个版本都提供的 API。
 - 信号重载连接用 `QOverload` 或带类型的 lambda 显式指定。
 - 测试里小心事件构造函数；Qt 各版本的事件构造函数签名可能不同。
@@ -120,4 +120,4 @@ const int itemIndex = dataIndex.itemIndex;
 
 - 对 non-UI 的领域/model/io/build 行为跑自动化测试。
 - UI 布局和交互改动可以由 agent 编译，但视觉验收默认留给 owner/人工，除非明确要求。
-- 加载 fixture 的测试应使用来自 CMake/Qt Test 的源码目录路径，而不是可执行文件相对路径。
+- 加载测试夹具的测试应使用来自 CMake/Qt Test 的源码目录路径，而不是可执行文件相对路径。

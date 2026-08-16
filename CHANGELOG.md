@@ -1,8 +1,10 @@
 # 变更记录
 
+本文件只记录模板仓库自身的版本变化。复用模板创建产品仓库时，不要把这里当作产品变更记录；产品应新建自己的 `CHANGELOG.md`，只记录产品发布内容。
+
 ## 0.2.0
 
-- 移除 `docs/current/` 动态状态机制（state/todo 易过期，进度用 `git log` 追溯）。
+- 移除旧的动态状态目录机制（state/todo 易过期，进度用 `git log` 追溯）。
 - 新增 `.agents/` 目录承载 agent 上下文与规则：`rules/cpp-qt-code-style.md`、`rules/git-commit-message.md`、`rules/git-workflow.md`（提交/推送/分支/tag 约定）。
 - 仓库自有文档统一改为中文描述（含 `cpp-qt-code-style.md`、本变更记录）。
 - 修复 CI：工具测试改为沙箱/CI 友好的临时目录用法，Python 工具测试本地全绿。

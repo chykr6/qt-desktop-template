@@ -25,7 +25,7 @@ git config core.hooksPath .githooks
 ```text
 feat(template): 新增 .agents 目录承载 agent 上下文与规则
 
-- 移除 docs/current 动态状态机制，进度改用 git log 追溯。
+- 移除旧的动态状态机制，进度改用 git log 追溯。
 - 规则迁移到 .agents/rules/，新增 git 工作流约定。
 - 验证：python tools\test.py --kit qt5_15_2_msvc2019_x64-debug 全部通过。
 ```

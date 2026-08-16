@@ -1,8 +1,6 @@
 # Qt 应用基础设置边界说明
 
-日期：2026-06-10
-
-本文说明模板 `base/`、产品层和 settings 的边界。目标是让工程骨架只负责“设置文件在哪里、窗口状态怎么恢复”，让产品层负责“当前产品有哪些偏好、哪些提示可隐藏、编辑器怎么显示”。
+本文说明共享 `base/`、产品层和设置模块的边界。目标是让工程骨架只负责“设置文件在哪里、窗口状态怎么恢复”，让产品层负责“当前产品有哪些偏好、哪些提示可隐藏、编辑器怎么显示”。
 
 ## base 可以包含什么
 
@@ -27,10 +25,10 @@
 
 - 自动加载或保存某个产品项目。
 - 编辑器显示选项。
-- 业务 warning suppression。
+- 业务提醒抑制（warning suppression）。
 - 产品 UI 中暴露的日志保留期偏好。
 - 任何带有 LED FX、controller、zone、grid、protocol 含义的 key。
-- warning suppression 的业务 key 或文案。
+- 提醒抑制的业务 key 或文案。
 - editor preferences 里的产品显示选项。
 
 如果一个 key 的含义需要读产品需求才能理解，它应放在产品层。
@@ -43,10 +41,10 @@
 
 ## 边界记法
 
-- `template/base`
+- `shared/base`
   - 提供通用能力，不认识产品概念。
 - `product`
-  - 决定具体产品有哪些偏好、warning suppression 和 editor preferences。
+  - 决定具体产品有哪些偏好、提醒抑制和编辑器偏好。
 - `settings`
   - 只负责存取和恢复，不负责定义业务含义。
 

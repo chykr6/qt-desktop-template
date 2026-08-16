@@ -1,21 +1,21 @@
 # Kit 和 CMakeUserPresets 构建流程
 
-本文说明模板的构建流程。核心原则是：
+本文说明基于共享工程层的构建流程。核心原则是：
 
 ```text
-CMakePresets.json      共享模板配置
+CMakePresets.json      共享工程配置
 CMakeUserPresets.json  本机生成配置
 tools/kits.local.json  本机 Qt/编译器 Kit
 tools/*.py             跨平台批量入口
 ```
 
-模板日常开发默认用 Qt 5.15.2 构建 x64（代码同时兼容 Qt 6.8.3）：
+默认开发配置使用 Qt 5.15.2 构建 x64（代码同时兼容 Qt 6.8.3）：
 
 ```text
 qt5_15_2_msvc2019_x64-debug
 ```
 
-模板级 C++/Qt 代码风格见：
+工程级 C++/Qt 代码风格见：
 
 ```text
 .agents/rules/cpp-qt-code-style.md
@@ -55,7 +55,7 @@ qtapp-minsizerel
 tools/kits.local.json
 ```
 
-模板支持矩阵：Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），编译器都用 Qt 套件自带的 MSVC 环境。
+当前工程支持矩阵：Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），编译器都用 Qt 套件自带的 MSVC 环境。
 
 示例：
 
@@ -172,14 +172,14 @@ cmake --build --preset qt5_15_2_msvc2019_x64-debug
 
 - `--kit`: 完整 build kit 名。
 - `--preset`: 直接指定 CMake preset。
-- `--build-dir`: 本次命令使用指定 build 目录，例如 `build-template-app`；不会修改 preset 文件。
+- `--build-dir`: 本次命令使用指定构建目录，例如 `build-my-app`；不会修改 preset 文件。
 - `--define KEY=VALUE`: 追加 CMake `-D` 变量。
 - `--clean`: 构建前删除 build 目录。
 - `--skip-tests`: 构建后不跑测试。
 - `--deploy`: Windows 下运行 Qt deploy。
 - `--dry-run`: 只打印命令。
 
-生成了非默认产品时，把 `--define APP_PRODUCT_DIR=app\my_app` 同时传给 `build.py`、`test.py`、`install.py` 或 `release.py`；`test.py` 只有在显式传入 `--define` 时才会先重新配置 build tree。
+生成了非默认产品时，把 `--define APP_PRODUCT_DIR=app\my_app` 同时传给 `build.py`、`test.py`、`install.py` 或 `release.py`；`test.py` 只有在显式传入 `--define` 时才会先重新配置构建树。
 
 ## 5. test.py
 
@@ -285,7 +285,7 @@ release/<AppName>-<version>-macos-<arch>.zip
 release/<AppName>-<version>-macos-<arch>.dmg
 ```
 
-`<AppName>` 从 CMake `project(...)` 名称推导，不要把具体产品名写死进模板脚本。
+`<AppName>` 从 CMake `project(...)` 名称推导，不要把具体产品名写死进共享脚本。
 
 NSIS 安装包为用户级绿色安装：
 
