@@ -37,6 +37,19 @@ RequestExecutionLevel user
 !define REG_ROOT "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define APP_REG_ROOT "Software\${APP_NAME}"
 
+; Optional per-user file association. Pass /DFILE_ASSOC_EXT=.ext (and
+; optionally /DFILE_ASSOC_PROGID=...) to register it; empty by default.
+!ifndef FILE_ASSOC_EXT
+  !define FILE_ASSOC_EXT ""
+!endif
+!ifndef FILE_ASSOC_PROGID
+  !if "${FILE_ASSOC_EXT}" == ""
+    !define FILE_ASSOC_PROGID ""
+  !else
+    !define FILE_ASSOC_PROGID "${APP_NAME}${FILE_ASSOC_EXT}"
+  !endif
+!endif
+
 Name "${APP_DISPLAY_NAME}"
 OutFile "${OUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\${APP_DISPLAY_NAME}"
@@ -158,6 +171,13 @@ Section "!Install" SecInstall
   WriteRegStr HKCU "${REG_ROOT}" "UninstallString" "$\"$INSTDIR\Uninstall.exe$\""
   WriteRegDWORD HKCU "${REG_ROOT}" "NoModify" 1
   WriteRegDWORD HKCU "${REG_ROOT}" "NoRepair" 1
+
+  ${If} "${FILE_ASSOC_EXT}" != ""
+    WriteRegStr HKCU "Software\Classes\${FILE_ASSOC_EXT}" "" "${FILE_ASSOC_PROGID}"
+    WriteRegStr HKCU "Software\Classes\${FILE_ASSOC_PROGID}" "" "${APP_DISPLAY_NAME} Project"
+    WriteRegStr HKCU "Software\Classes\${FILE_ASSOC_PROGID}\DefaultIcon" "" "$INSTDIR\${EXE_NAME},0"
+    WriteRegStr HKCU "Software\Classes\${FILE_ASSOC_PROGID}\shell\open\command" "" "$\"$INSTDIR\${EXE_NAME}$\" $\"%1$\""
+  ${EndIf}
 SectionEnd
 
 Section "Desktop shortcut" SecDesktopShortcut
@@ -174,6 +194,14 @@ Section "Uninstall"
 
   DeleteRegKey HKCU "${REG_ROOT}"
   DeleteRegKey HKCU "${APP_REG_ROOT}"
+
+  ${If} "${FILE_ASSOC_EXT}" != ""
+    ReadRegStr $0 HKCU "Software\Classes\${FILE_ASSOC_EXT}" ""
+    ${If} $0 == "${FILE_ASSOC_PROGID}"
+      DeleteRegKey HKCU "Software\Classes\${FILE_ASSOC_EXT}"
+    ${EndIf}
+    DeleteRegKey HKCU "Software\Classes\${FILE_ASSOC_PROGID}"
+  ${EndIf}
 
   ${If} ${FileExists} "$INSTDIR\.${APP_NAME}-portable-install"
     RMDir /r "$INSTDIR"

@@ -86,6 +86,7 @@ def nsis_setup_args(
     version: str,
     arch: str,
     executable_name: str,
+    file_assoc_ext: str = "",
 ) -> list[str]:
     return [
         str(makensis),
@@ -98,6 +99,7 @@ def nsis_setup_args(
         f"/DEXE_NAME={executable_name}",
         f"/DSOURCE_DIR={source_dir}",
         f"/DOUT_FILE={output_path}",
+        f"/DFILE_ASSOC_EXT={file_assoc_ext}",
         str(template_path),
     ]
 
@@ -112,6 +114,7 @@ def create_nsis_setup(
     arch: str,
     executable_name: str,
     makensis_path: Path | None = None,
+    file_assoc_ext: str = "",
     dry_run: bool = False,
 ) -> int:
     makensis = makensis_path if dry_run and makensis_path is not None else find_makensis(makensis_path)
@@ -130,6 +133,7 @@ def create_nsis_setup(
         version=version,
         arch=arch,
         executable_name=executable_name,
+        file_assoc_ext=file_assoc_ext,
     )
     return run_capture(args, echo_output=True, dry_run=dry_run)[0]
 
@@ -207,6 +211,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dmg-only", action="store_true", help="Only create the macOS dmg package.")
     parser.add_argument("--keep-staging", action="store_true", help="Keep release/staging output for debugging.")
     parser.add_argument("--makensis", type=Path, help="Path to makensis.exe for NSIS setup packages.")
+    parser.add_argument(
+        "--file-assoc-ext",
+        default="",
+        help="Optional file extension to register per-user in the NSIS setup, for example .myapp",
+    )
     args = parser.parse_args(argv)
 
     tools_dir = Path(__file__).resolve().parent
@@ -292,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
                 arch=arch,
                 executable_name=executable_name,
                 makensis_path=args.makensis or Path("makensis"),
+                file_assoc_ext=args.file_assoc_ext,
                 dry_run=True,
             )
             if setup_code != 0:
@@ -321,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
             arch=arch,
             executable_name=executable_name,
             makensis_path=args.makensis,
+            file_assoc_ext=args.file_assoc_ext,
             dry_run=args.dry_run,
         )
         if setup_code != 0:
