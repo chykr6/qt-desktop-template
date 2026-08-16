@@ -31,6 +31,10 @@ jobs:
         shell: pwsh
         run: python -m unittest discover -s tools/tests -p "test_*.py"
 
+      - name: Scaffold dry-run smoke
+        shell: pwsh
+        run: python tools\scaffold.py new ci_smoke --dry-run
+
       - name: Check local-only files are not tracked
         shell: pwsh
         run: |
@@ -38,3 +42,88 @@ jobs:
           if ($tracked) {
             Write-Error "Local-only files are tracked:`n$tracked"
           }
+
+  clang-format:
+    name: Format check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format-18
+
+      - name: Check C/C++ formatting
+        run: |
+          files=$(git ls-files '*.cpp' '*.h' '*.hpp' ':!:third_party/**' ':!:build*/**')
+          if [ -z "$files" ]; then
+            exit 0
+          fi
+          echo "$files" | xargs clang-format-18 --dry-run --Werror
+
+  qt-build:
+    name: Qt build and non-UI tests (${{ matrix.label }})
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Qt 5.15 x64
+            qt-version: "5.15.2"
+            qt-arch: win64_msvc2019_64
+            kit-name: qt5_15_2_msvc2019_x64
+            kit-arch: x64
+            qtver: "qt5_15_2"
+          - label: Qt 5.15 x86
+            qt-version: "5.15.2"
+            qt-arch: win32_msvc2019
+            kit-name: qt5_15_2_msvc2019_x86
+            kit-arch: x86
+            qtver: "qt5_15_2"
+          - label: Qt 6.8 x64
+            qt-version: "6.8.3"
+            qt-arch: win64_msvc2022_64
+            kit-name: qt6_8_3_msvc2022_x64
+            kit-arch: x64
+            qtver: "qt6_8_3"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt-version }}
+          arch: ${{ matrix.qt-arch }}
+          cache: true
+
+      - name: Configure local kit
+        shell: pwsh
+        run: |
+          $qtDir = $env:QT_ROOT_DIR
+          if (-not $qtDir) { $qtDir = $env:Qt6_DIR }
+          if (-not $qtDir) { throw "install-qt-action did not set QT_ROOT_DIR or Qt6_DIR" }
+          $qtDir = $qtDir -replace '\\', '/'
+          $kit = @{
+            "${{ matrix.kit-name }}" = @{
+              qtver = "${{ matrix.qtver }}"
+              qtDir = $qtDir
+              toolchain = "msvc"
+              arch = "${{ matrix.kit-arch }}"
+              buildTypes = @("Debug", "Release")
+            }
+          } | ConvertTo-Json -Depth 4
+          Set-Content -Path tools/kits.local.json -Value $kit
+          python tools\presets.py generate
+
+      - name: Build and run non-UI tests
+        shell: pwsh
+        run: python tools\build.py --kit ${{ matrix.kit-name }}-debug
