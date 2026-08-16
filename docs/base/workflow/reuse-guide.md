@@ -106,7 +106,7 @@ APP_LOG_OWN_CONSOLE
 - 推荐：把 `cmake/ProjectOptions.cmake` 里的 `APP_PRODUCT_DIR` 默认值改成 `app/<product>`，后续构建、测试、发布命令都不用再传 `--define`。注意 `APP_PRODUCT_DIR` 是 CMake cache 变量，已存在的构建目录会继续缓存旧值；改默认值后必须重新配置——用 `python tools\build.py --kit <kit>-debug --clean`，或直接删除旧 `build/` 目录，否则仍会指向已删除的 `app/template_app`。
 - 临时：每次 `build/test/install/release` 都显式带 `--define APP_PRODUCT_DIR=app/<product>`（本文第 6、9 节的示例采用这种方式，避免改动共享文件）。
 
-无论选哪种，只要某次漏掉 `--define` 或没改默认值，都会回退到 `app/template_app` 并导致构建失败。
+如果选择修改默认值并完成一次 clean 重新配置，后续命令可以不传 `--define`；如果保留默认值，则每次选择该产品的 `build.py`、`test.py`、`install.py`、`release.py` 都必须传入 `--define APP_PRODUCT_DIR=app/<product>`。
 
 ## 5. 配置本机 Kit
 
