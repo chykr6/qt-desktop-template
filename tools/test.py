@@ -8,6 +8,7 @@ from common import (
     add_common_args,
     build_ctest_targets,
     build_translations_args,
+    cmake_configure_args,
     ctest_args,
     qt_env,
     repo_root,
@@ -34,6 +35,19 @@ def main(argv: list[str] | None = None) -> int:
     os.environ["QTAPP_PRESET_HINT"] = preset
     env = qt_env(qt_dir, kit, preset)
     exclude_label = None if args.include_ui else "^ui$"
+    if args.define:
+        configure_code = run(
+            cmake_configure_args(
+                preset=preset,
+                build_dir=build_dir if args.build_dir else None,
+                qt_dir=qt_dir,
+                defines=args.define,
+            ),
+            env=env,
+            dry_run=args.dry_run,
+        )
+        if configure_code != 0:
+            return configure_code
     if not args.list:
         translation_code = run(build_translations_args(root=root, qt_dir=qt_dir), env=env, dry_run=args.dry_run)
         if translation_code != 0:

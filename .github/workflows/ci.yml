@@ -35,6 +35,14 @@ jobs:
         shell: pwsh
         run: python tools\scaffold.py new ci_smoke --dry-run
 
+      - name: Check translations
+        shell: pwsh
+        run: python tools\check_translations.py --fail-on-unfinished
+
+      - name: Presets dry-run smoke
+        shell: pwsh
+        run: python tools\presets.py generate --dry-run
+
       - name: Check local-only files are not tracked
         shell: pwsh
         run: |

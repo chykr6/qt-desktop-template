@@ -22,7 +22,7 @@
 python tools\presets.py generate
 ```
 
-产品目录通过 `APP_PRODUCT_DIR` 配置（相对仓库根），默认是 `app/template_app`；产品身份信息放在产品目录的 `ProductOptions.cmake` 中覆盖。版本号在根 `CMakeLists.txt` 的 `project(...)` 中维护。
+产品目录通过 `APP_PRODUCT_DIR` 配置（支持相对仓库根或绝对路径），默认是 `app/template_app`；产品身份信息放在产品目录的 `ProductOptions.cmake` 中覆盖。生成新产品后，用 `--define APP_PRODUCT_DIR=app/my_app` 选择它。版本号在根 `CMakeLists.txt` 的 `project(...)` 中维护。
 
 ## 生成新产品
 

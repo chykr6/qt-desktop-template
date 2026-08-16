@@ -429,6 +429,7 @@ def parse_ctest_test_names(text: str) -> list[str]:
 def build_ctest_targets(
     *,
     preset: str,
+    build_preset: str | None = None,
     build_dir: Path | None = None,
     label: str | None = None,
     exclude_label: str | None = "^ui$",
@@ -446,7 +447,7 @@ def build_ctest_targets(
     targets = parse_ctest_test_names(output)
     if not targets:
         return 0
-    args = cmake_build_args(preset=preset, build_dir=build_dir) + ["--target", *targets]
+    args = cmake_build_args(preset=build_preset or preset, build_dir=build_dir) + ["--target", *targets]
     return run(args, env=env, dry_run=dry_run)
 
 

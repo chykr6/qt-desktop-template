@@ -63,12 +63,14 @@ AppBaseFileLogger::exportLogs(targetDirPath, &errorMessage);
 ```text
 APP_LOG_LEVEL
 APP_LOG_CONSOLE
+APP_LOG_OWN_CONSOLE
 ```
 
 默认约定：
 
 - Debug / RelWithDebInfo：`APP_LOG_LEVEL=DEBUG`，`APP_LOG_CONSOLE=ON`。
 - Release / MinSizeRel：`APP_LOG_LEVEL=INFO`，`APP_LOG_CONSOLE=OFF`。
+- Windows Debug / RelWithDebInfo 默认 `APP_LOG_OWN_CONSOLE=ON`，Release / MinSizeRel 默认 `OFF`。
 
 Windows 上需要注意：如果 executable 使用 `WIN32` GUI 子系统，即使安装 stdout console sink，PowerShell / cmd 里也不一定能看到输出。因此产品 exe target 应让 `APP_LOG_CONSOLE=ON` 的构建使用 console 子系统，让终端输出真实可见；`APP_LOG_CONSOLE=OFF` 的 Release 构建继续使用 GUI 子系统。
 

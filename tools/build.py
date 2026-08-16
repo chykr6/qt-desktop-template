@@ -83,6 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     test_preset = args.test_preset or preset
     test_build_code = build_ctest_targets(
         preset=test_preset,
+        build_preset=preset,
         build_dir=build_dir if args.build_dir else None,
         env=env,
         dry_run=args.dry_run,

@@ -1,8 +1,11 @@
 import shutil
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from tools.build_translations import lrelease_path
 from tools.common import (
+    build_ctest_targets,
     cmake_configure_args,
     load_configure_binary_dir,
     parse_project_name,
@@ -19,8 +22,10 @@ from tools.release import (
 from tools.scaffold import (
     build_replacements,
     copy_product_tree,
+    is_text_file,
     validate_product_name,
 )
+from tools.update_translations import lupdate_path
 
 
 def fixture_dir(name: str) -> Path:
@@ -65,6 +70,36 @@ class PythonToolsTest(unittest.TestCase):
             names,
             {"qt6_x64-debug", "qt6_x64-release", "qt6_x64-relwithdebinfo", "qt6_x64-minsizerel"},
         )
+        build_names = {item["name"] for item in presets["buildPresets"]}
+        test_names = {item["name"] for item in presets["testPresets"]}
+        self.assertIn("qt6_x64-debug", build_names)
+        self.assertNotIn("qt6_x64-debug-non-ui", build_names)
+        self.assertIn("qt6_x64-debug-non-ui", test_names)
+
+    @patch("tools.common.run")
+    @patch("tools.common.run_capture")
+    def test_non_ui_test_preset_builds_with_configure_build_preset(self, run_capture, run):
+        run_capture.return_value = (0, "Test #1: test_smoke\n")
+        run.return_value = 0
+
+        self.assertEqual(
+            build_ctest_targets(
+                preset="qt5_x64-debug-non-ui",
+                build_preset="qt5_x64-debug",
+            ),
+            0,
+        )
+        build_args = run.call_args.args[0]
+        self.assertIn("qt5_x64-debug", build_args)
+        self.assertNotIn("qt5_x64-debug-non-ui", build_args)
+
+    @patch("tools.build_translations.shutil.which", return_value="/qt/bin/lrelease")
+    def test_lrelease_uses_path_fallback_without_qt_dir(self, _which):
+        self.assertEqual(lrelease_path(None), Path("/qt/bin/lrelease"))
+
+    @patch("tools.update_translations.shutil.which", return_value="/qt/bin/lupdate")
+    def test_lupdate_uses_path_fallback_without_qt_dir(self, _which):
+        self.assertEqual(lupdate_path(None), Path("/qt/bin/lupdate"))
 
     def test_nsis_setup_args_file_assoc_optional(self):
         common = dict(
@@ -137,9 +172,30 @@ class PythonToolsTest(unittest.TestCase):
         self.assertIn("EXAMPLE_APP_ABOUT_DIALOG_H", header)
 
         for path in created:
-            if path.suffix in {".cpp", ".h", ".cmake", ".qrc", ".ts", ".qss", ".rc", ".txt", ".md"}:
+            if path.suffix in {".cpp", ".h", ".cmake", ".qrc", ".ts", ".qss", ".rc", ".txt", ".md", ".svg"}:
                 content = path.read_text(encoding="utf-8")
                 self.assertNotIn("template_app", content, f"leftover token in {path}")
+
+    def test_scaffold_replaces_extensionless_text_and_copies_binary(self):
+        source_dir = fixture_dir("scaffold-source")
+        target_dir = fixture_dir("scaffold-extensionless-out")
+        (source_dir / "NOTICE").write_text("template_app\n", encoding="utf-8")
+        (source_dir / "payload").write_bytes(b"\x00template_app")
+        replacements = build_replacements(
+            source_token="template_app",
+            product="example_app",
+            display_name="Example App",
+            org_name="Example Org",
+            org_domain="example.org",
+            config_prefix="example_app",
+        )
+
+        copy_product_tree(source_dir=source_dir, target_dir=target_dir, replacements=replacements)
+
+        self.assertTrue(is_text_file(source_dir / "NOTICE"))
+        self.assertFalse(is_text_file(source_dir / "payload"))
+        self.assertEqual((target_dir / "NOTICE").read_text(encoding="utf-8"), "example_app\n")
+        self.assertEqual((target_dir / "payload").read_bytes(), b"\x00template_app")
 
 
 if __name__ == "__main__":

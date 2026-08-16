@@ -6,7 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from common import load_local_kits, repo_root, split_kit_build_type
+try:
+    from .common import load_local_kits, repo_root, split_kit_build_type
+except ImportError:
+    from common import load_local_kits, repo_root, split_kit_build_type
 
 
 def translations(root: Path) -> list[tuple[Path, Path]]:
@@ -17,7 +20,7 @@ def translations(root: Path) -> list[tuple[Path, Path]]:
     return result
 
 
-def qt_dir_from_args(args: argparse.Namespace, root: Path) -> Path:
+def qt_dir_from_args(args: argparse.Namespace, root: Path) -> Path | None:
     if args.qt_dir:
         return args.qt_dir
     if args.kit:
@@ -25,10 +28,10 @@ def qt_dir_from_args(args: argparse.Namespace, root: Path) -> Path:
         qt_dir = kit.get("qtDir")
         if qt_dir:
             return Path(qt_dir)
-    return Path()
+    return None
 
 
-def lrelease_path(qt_dir: Path) -> Path:
+def lrelease_path(qt_dir: Path | None) -> Path:
     if not qt_dir:
         executable_name = "lrelease.exe" if sys.platform.startswith("win") else "lrelease"
         resolved = shutil.which(executable_name)

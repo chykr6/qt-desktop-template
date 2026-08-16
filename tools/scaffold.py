@@ -15,7 +15,7 @@ except ImportError:
 
 PRODUCT_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
-TEXT_EXTENSIONS = {".cpp", ".h", ".hpp", ".txt", ".qrc", ".qss", ".ts", ".cmake", ".md", ".json", ".nsi", ".rc", ".py"}
+TEXT_EXTENSIONS = {".cpp", ".h", ".hpp", ".txt", ".qrc", ".qss", ".ts", ".cmake", ".md", ".json", ".nsi", ".rc", ".py", ".svg"}
 SKIP_DIR_NAMES = {"__pycache__"}
 SKIP_SUFFIXES = {".pyc", ".qm"}
 
@@ -60,7 +60,20 @@ def replace_path_tokens(rel_path: Path, replacements: list[tuple[str, str]]) -> 
 
 
 def is_text_file(path: Path) -> bool:
-    return path.suffix in TEXT_EXTENSIONS or path.name == "CMakeLists.txt"
+    if path.suffix in TEXT_EXTENSIONS or path.name == "CMakeLists.txt":
+        return True
+    if path.suffix:
+        return False
+    try:
+        sample = path.read_bytes()[:8192]
+        if b"\0" in sample:
+            return False
+        sample.decode("utf-8")
+        return True
+    except UnicodeDecodeError:
+        return False
+    except OSError:
+        return False
 
 
 def copy_product_tree(
@@ -129,7 +142,7 @@ def new_product(args: argparse.Namespace) -> int:
     if args.force and target_dir.exists():
         shutil.rmtree(target_dir)
     created = copy_product_tree(source_dir=source_dir, target_dir=target_dir, replacements=replacements)
-    text_files = [path for path in created if path.suffix in TEXT_EXTENSIONS]
+    text_files = [path for path in created if is_text_file(path)]
     verify_no_source_token(text_files, source_dir.name)
 
     print(f"Created product: {target_dir.relative_to(root)}")
@@ -140,8 +153,8 @@ def new_product(args: argparse.Namespace) -> int:
     print("  2. Optionally update the version in the root CMakeLists.txt project(...) call.")
     print("  3. Configure a local kit and regenerate presets:")
     print("       python tools\\presets.py generate")
-    print(f"  4. Build and test:")
-    print("       python tools\\build.py --kit <kit>-debug")
+    print(f"  4. Build and test this product:")
+    print(f"       python tools\\build.py --kit <kit>-debug --define APP_PRODUCT_DIR=app\\{product}")
     print("  5. Run translations build after editing .ts files:")
     print("       python tools\\build_translations.py --kit <kit>")
     return 0

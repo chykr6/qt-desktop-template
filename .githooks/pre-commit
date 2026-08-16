@@ -15,24 +15,15 @@ if ! command -v clang-format >/dev/null 2>&1; then
     exit 1
 fi
 
-files=$(git diff --cached --name-only --diff-filter=ACMR -- \
+if [ -z "$(git diff --cached --name-only --diff-filter=ACMR -- \
     '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hh' '*.hpp' '*.hxx' \
-    ':!third_party/**' ':!build*/**')
-
-if [ -z "$files" ]; then
+    ':!third_party/**' ':!build*/**')" ]; then
     exit 0
 fi
 
-failed=0
-for file in $files; do
-    [ -f "$file" ] || continue
-    if ! clang-format --dry-run --Werror "$file" >/dev/null 2>&1; then
-        echo "clang-format check failed: $file" >&2
-        failed=1
-    fi
-done
-
-if [ "$failed" -ne 0 ]; then
+if ! git diff --cached --name-only --diff-filter=ACMR -z -- \
+    '*.c' '*.cc' '*.cpp' '*.cxx' '*.h' '*.hh' '*.hpp' '*.hxx' \
+    ':!third_party/**' ':!build*/**' | xargs -0 clang-format --dry-run --Werror; then
     echo "Run clang-format on the listed files, then git add them again." >&2
     exit 1
 fi

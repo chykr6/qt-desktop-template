@@ -65,7 +65,7 @@ python tools\scaffold.py new my_app --display-name "My App" --org-name "My Org" 
 - 配置文件名、翻译前缀：`qt_desktop_template` → `my_app`
 - 显示名、组织名、组织域名
 
-生成后检查 `app/my_app/ProductOptions.cmake`，确认产品身份信息；版本号在根 `CMakeLists.txt` 的 `project(...)` 中维护。
+生成后检查 `app/my_app/ProductOptions.cmake`，确认产品身份信息；版本号在根 `CMakeLists.txt` 的 `project(...)` 中维护。构建时通过 `--define APP_PRODUCT_DIR=app/my_app` 选择新产品，不要修改共享的 `cmake/ProjectOptions.cmake`。
 
 常用参数：`--display-name`、`--org-name`、`--org-domain`、`--config-prefix`（配置/翻译前缀，默认等于产品名）、`--source`（源产品目录，默认 `app/template_app`）、`--force`、`--dry-run`。
 
@@ -82,6 +82,7 @@ APP_TRANSLATION_PREFIX
 APP_PRODUCT_DIR
 APP_LOG_LEVEL
 APP_LOG_CONSOLE
+APP_LOG_OWN_CONSOLE
 ```
 
 产品目录里的 `ProductOptions.cmake` 会在根 `CMakeLists.txt` 中（`ProjectOptions.cmake` 之后）被自动 include，用普通 `set()` 覆盖模板默认值。这样每个产品可以有自己的身份，不动共享文件。
@@ -95,7 +96,7 @@ set(APP_CONFIG_FILE_NAME "my_app.ini")
 set(APP_TRANSLATION_PREFIX "my_app")
 ```
 
-`APP_PRODUCT_DIR` 在 include 产品文件之前解析，不要在产品文件里覆盖它；切换当前产品就在根 `CMakeLists.txt` 里改这一个变量。
+`APP_PRODUCT_DIR` 在 include 产品文件之前解析，不要在产品文件里覆盖它；切换当前产品通过构建/安装/发布命令的 `--define APP_PRODUCT_DIR=app/my_app` 传入。相对路径相对于仓库根，绝对路径也可以使用。
 
 ## 4. 配置本机 Kit
 
@@ -130,10 +131,10 @@ python tools\presets.py generate
 ## 6. 构建、测试、安装、运行
 
 ```powershell
-python tools\build.py --kit qt5_15_2_msvc2019_x64-debug        # 构建 + non-UI 测试
-python tools\test.py --kit qt5_15_2_msvc2019_x64-debug          # 只跑测试
+python tools\build.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=app\my_app  # 构建 + non-UI 测试
+python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=app\my_app  # 只跑测试
 python tools\run.py --kit qt5_15_2_msvc2019_x64-debug           # 运行
-python tools\install.py --kit qt5_15_2_msvc2019_x64-release --install-dir release\staging\my_app
+python tools\install.py --kit qt5_15_2_msvc2019_x64-release --install-dir release\staging\my_app --define APP_PRODUCT_DIR=app\my_app
 ```
 
 `tools\test.py` 默认排除 `ui` 标签；`--include-ui` 可包含。
@@ -151,7 +152,7 @@ python tools\check_translations.py --fail-on-unfinished           # 检查完成
 ## 8. 发布
 
 ```powershell
-python tools\release.py --version 1.0.0 --kit qt5_15_2_msvc2019_x64-release
+python tools\release.py --version 1.0.0 --kit qt5_15_2_msvc2019_x64-release --define APP_PRODUCT_DIR=app\my_app
 ```
 
 - 版本必须与根 `CMakeLists.txt` 的 `project(...)` 一致。
