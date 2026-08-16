@@ -1,12 +1,6 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 1 ]; then
-    echo "commit-msg: missing commit message path" >&2
-    exit 1
-fi
-
-awk '
 # Validate the commit message before Git creates the commit.
 #
 # This hook does not modify the message. It only rejects messages that do not
@@ -17,89 +11,91 @@ awk '
 #   - First detail item.
 #   - Second detail item.
 #
-# Rules:
-#   - Header must be Conventional Commits.
-#   - Header type must be one of:
-#     feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
-#   - Optional scope uses lowercase letters, digits, and '-'.
-#   - Header summary is required and limited to 72 characters.
-#   - If a body exists, line 2 must be blank.
-#   - Body must be a single consecutive "- " bullet list, with no blank
-#     lines between bullet items.
-#   - Long bullet items may wrap onto continuation lines indented by two
-#     spaces.
-#   - Body lines must be 80 characters or fewer.
-#   - Multiple bullet items on one line are rejected.
+# The header summary and body are allowed to use any language (including
+# Chinese); length limits count characters, not bytes.
 
-function fail(message) {
-    print "commit-msg: " message > "/dev/stderr"
+if [ "$#" -ne 1 ]; then
+    echo "commit-msg: missing commit message path" >&2
     exit 1
-}
+fi
 
-{
-    sub(/\r$/, "")
-}
+PYTHON=python
+if ! command -v python >/dev/null 2>&1; then
+    if command -v python3 >/dev/null 2>&1; then
+        PYTHON=python3
+    else
+        echo "commit-msg: python not found" >&2
+        exit 1
+    fi
+fi
 
-/^#/ {
-    next
-}
+"$PYTHON" - "$1" <<'PYEOF'
+import re
+import sys
 
-{
-    lines[++count] = $0
-}
+HEADER_RE = re.compile(
+    r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
+    r"(\([a-z0-9-]+\))?(!)?: (.+)$"
+)
 
-END {
-    while (count > 0 && lines[count] == "") {
-        count--
-    }
 
-    if (count == 0) {
+def fail(message):
+    print(f"commit-msg: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def main():
+    if len(sys.argv) != 2:
+        fail("missing commit message path")
+    try:
+        with open(sys.argv[1], encoding="utf-8") as handle:
+            text = handle.read()
+    except OSError as error:
+        fail(f"cannot read message: {error}")
+
+    lines = [line.rstrip("\r\n") for line in text.split("\n")]
+    while lines and lines[-1] == "":
+        lines.pop()
+    lines = [line for line in lines if not line.startswith("#")]
+    if not lines:
         fail("empty commit message")
-    }
 
-    header_re = "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\([a-z0-9-]+\\))?(!)?: .{1,72}$"
-    if (lines[1] !~ header_re) {
+    header = lines[0]
+    match = HEADER_RE.match(header)
+    if not match:
         fail("header must be Conventional Commits, e.g. feat(ledfx): add player framework")
-    }
+    summary = match.group(4)
+    if len(summary) > 72:
+        fail("header summary must be 72 characters or fewer")
 
-    if (count == 1) {
-        exit 0
-    }
+    if len(lines) == 1:
+        sys.exit(0)
 
-    if (lines[2] != "") {
+    if lines[1] != "":
         fail("line 2 must be blank")
-    }
 
-    previous_was_body = 0
-
-    for (line_no = 3; line_no <= count; line_no++) {
-        line = lines[line_no]
-
-        if (line == "") {
-            fail("line " line_no ": body bullet items must be consecutive; remove blank lines")
-        }
-
-        if (length(line) > 80) {
-            fail("line " line_no ": body lines must be 80 characters or fewer")
-        }
-
-        if (line ~ /^- / && index(substr(line, 3), " - ") > 0) {
-            fail("line " line_no ": multiple bullet items on one line are not allowed")
-        }
-
-        if (line ~ /^- /) {
-            previous_was_body = 1
+    previous_was_body = False
+    for index in range(2, len(lines)):
+        line = lines[index]
+        line_no = index + 1
+        if line == "":
+            fail(f"line {line_no}: body bullet items must be consecutive; remove blank lines")
+        if len(line) > 80:
+            fail(f"line {line_no}: body lines must be 80 characters or fewer")
+        if line.startswith("- ") and " - " in line[2:]:
+            fail(f"line {line_no}: multiple bullet items on one line are not allowed")
+        if line.startswith("- "):
+            previous_was_body = True
             continue
-        }
-
-        if (line ~ /^  [^ ]/) {
-            if (!previous_was_body) {
-                fail("line " line_no ": continuation line must follow a bullet item")
-            }
+        if line.startswith("  ") and len(line) > 2 and line[2] != " ":
+            if not previous_was_body:
+                fail(f"line {line_no}: continuation line must follow a bullet item")
             continue
-        }
+        fail(f"line {line_no}: body lines must use dash-space bullets or two-space continuations")
 
-        fail("line " line_no ": body lines must use dash-space bullets or two-space continuations")
-    }
-}
-' "$1"
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()
+PYEOF

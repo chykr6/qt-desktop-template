@@ -1,44 +1,54 @@
 # AGENTS.md
 
-本文件只放模板仓库中的 agent 执行规则和稳定入口。动态项目状态、阶段目标和 todo 放在 `docs/current/`。
+本文件只放模板仓库中的 agent 执行规则和稳定入口。详细的规则放在 `.agents/rules/`，知识类文档放在 `docs/`。不在文档里维护会过期的动态状态，需要追溯进度时看 `git log`。
 
 ## 必读入口
 
-- `README.md`
-- `docs/current/README.md`
-- `docs/current/state.md`
-- `docs/base/README.md`
-- `docs/base/workflow/build-workflow.md`
-- `docs/base/workflow/reuse-guide.md`
-- `docs/base/workflow/cpp-qt-code-style.md`
-- `docs/base/workflow/git-commit-message.md`
+- 仓库入口：`README.md`
+- agent 上下文与规则：`.agents/README.md`
+- 文档地图：`docs/README.md`
+- base 工程资产：`docs/base/README.md`
+- 构建测试工作流：`docs/base/workflow/build-workflow.md`
+- 模板复用指南：`docs/base/workflow/reuse-guide.md`
 
 ## 协作规则
 
-- 默认只运行 non-UI 测试；UI 由用户手动验收，除非用户明确要求，不自动运行 UI 测试。
-- 构建、测试、安装、运行和发布优先使用 `tools/*.py`。
-- Qt 路径通过 `tools/kits.local.json` 或 `--qt-dir` 提供，不写死本机绝对路径。
-- 修改 `tools/kits.local.json` 后先运行 `python tools\presets.py generate`。
-- C++/Qt 改动保持小步、按文件边界控制范围，不做无关重构。
-- 不新增不必要的第三方依赖；优先复用 `base/`、CMake helper 和标准库。
-- 不覆盖或回退用户已有改动。
-- 文档默认使用中文；README 只做入口地图，详细内容放 `docs/`。
+- 测试：
+  - 默认只跑 non-UI 测试。
+  - UI 代码由用户手动测试，不要自动跑 UI 测试，除非用户明确要求。
+- Git：
+  - 提交、推送、分支、tag 的边界见 `.agents/rules/git-workflow.md`。
+  - 提交信息规范见 `.agents/rules/git-commit-message.md`。
+- 工具链：
+  - 能用 `tools/*.py` 完成 build/test/install/run/release，就用这些脚本。
+  - 不要手写绝对路径去找编译器、Qt、CTest、windeployqt，除非用户明确要求做底层诊断。
+- 构建：
+  - Qt 路径通过 `tools/kits.local.json` 或 `--qt-dir` 指定，不要把本机 Qt 版本路径写死成项目要求。
+  - 修改 `tools/kits.local.json` 后，先跑 `python tools\presets.py generate`。
+- 代码改动：
+  - C++/Qt 改动默认小步进行，按文件边界控制范围，不做无关重构。
+  - 代码规范见 `.agents/rules/cpp-qt-code-style.md`。
+  - 不新增不必要的第三方依赖；优先复用 `base/`、CMake helper 和标准库。
+  - 不覆盖或回退用户已有改动。
+  - 非平凡逻辑留下一个可运行的最小检查或测试。
+- 文档改动：
+  - README 只做地图，不写百科。
+  - 仓库自己的文档统一用中文描述。
+  - 稳定规则放 `.agents/rules/`，知识类资料放 `docs/`。
+  - 产品资料放 `docs/products/<product>/`，仅在产品仓库需要时创建。
+  - 过期资料不继续维护；需要追溯时查 Git 历史。
+- 输出：
+  - 例行进度更新保持很短。
+  - 文档整理、设计讨论、仓库结构调整类任务，按阶段输出；用户要求一口气执行时再连续完成。
+  - 已明确批准的实现任务，可连续执行到验证完成。
 
-## Git
+## Git Hooks
 
-- 只有用户明确要求时才执行 commit、merge、push、tag 或分支操作。
-- 提交前确认 `git status --short --branch`，只提交本次任务相关文件。
-- 提交前确认 `git config --get core.hooksPath` 为 `.githooks`。
-- 提交信息遵循 `docs/base/workflow/git-commit-message.md`，正文使用连续 `- ` bullet。
+- 本仓库 hook 放在 `.githooks/`；每个工作副本需要手动启用一次：
 
-## 技巧偏好
-
-- 先找现有 helper 和共享入口，再决定是否新增代码。
-- 修 bug 优先修共享根因，不在每个调用方重复补丁。
-- 不为一个实现预先增加接口、工厂或配置抽象。
-- 非平凡逻辑留下一个可运行的最小检查或测试。
-
-## Hooks
+```powershell
+git config core.hooksPath .githooks
+```
 
 - `pre-commit` 只检查暂存 C/C++ 文件的 clang-format。
 - `commit-msg` 检查 Conventional Commits 标题和正文格式。

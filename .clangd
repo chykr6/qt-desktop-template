@@ -1,0 +1,10 @@
+# Local clangd configuration.
+#
+# Point CompilationDatabase at the build directory whose compile_commands.json
+# you want for code navigation, then regenerate user presets with:
+#   python tools\presets.py generate
+# The default below matches the qt5_15_2_msvc2019_x64 kit from
+# tools/kits.example.json (the template's default build kit); adjust to the kit
+# you actually use.
+CompileFlags:
+  CompilationDatabase: build/qt5_15_2_msvc2019_x64-Debug

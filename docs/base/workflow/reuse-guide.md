@@ -1,42 +1,36 @@
-# 复用指南
+# 复用指南：从模板起步新项目
 
 本文说明如何把这套 Qt 应用工程模板复用到新项目。
 
 ## 0. 开发环境要求
 
-复用这套模板前，先准备这些基础环境：
+- CMake 3.24+（支持 `CMakePresets.json` / `CMakeUserPresets.json`）
+- Ninja（默认生成器）
+- Python 3（执行 `tools/*.py`）
+- 一套 Qt 安装（路径写在 `tools/kits.local.json`，不写死进工程）
+- 编译器用 Qt 套件自带的 MSVC 环境，本机安装对应的 Visual Studio
 
-- CMake
-  - 需要支持 `CMakePresets.json` / `CMakeUserPresets.json`
-- Ninja
-  - 默认生成器走 Ninja
-- Python 3
-  - 用于执行 `tools/*.py`
-- Qt Kit
-  - 至少准备一套可用的 Qt 安装
-  - 由 `tools/kits.local.json` 描述 Qt 路径、工具链和架构
-- 编译器工具链
-  - MSVC kit 需要本机可用的 Visual Studio / MSVC
-  - MinGW kit 需要可用的 MinGW 编译器，并在 kit 中声明 `compilerBinDir`
+模板支持矩阵：
 
-建议环境模型：
+```text
+Qt 5.15.2   x64 / x86
+Qt 6.8.3    x64
+```
+
+环境模型：
 
 ```text
 Qt            通过 tools/kits.local.json 配置
-Compiler      跟随 kit 绑定
+Compiler      跟随 Qt 套件（MSVC）绑定
 CMake/Ninja   作为通用构建基础工具
 Python 3      作为工程脚本运行时
 ```
 
-说明：
-
-- 模板本身不写死 Qt 版本。
-- 模板也不把某个本机绝对路径当成共享配置。
-- 新项目应通过 `tools/kits.local.json` 和生成出的 `CMakeUserPresets.json` 管理本机环境差异。
+模板不写死 Qt 版本，也不把本机绝对路径当共享配置。
 
 ## 1. 复制模板层
 
-新项目至少需要这些目录和文件：
+新项目至少需要：
 
 ```text
 CMakeLists.txt
@@ -47,98 +41,83 @@ base/
 third_party/
 tools/
 docs/base/
-docs/base/workflow/cpp-qt-code-style.md
+.agents/            # agent 规则与上下文
 .clang-format
 .clang-tidy
+.clangd
 .cmake-format.json
 .gitignore
+.githooks/           # 并执行 git config core.hooksPath .githooks
+.github/workflows/   # CI
 ```
 
-不要复制当前产品业务目录，除非只是作为迁移参考。
+不要复制模板的 `app/template_app` 业务示例，除非作为迁移参考——新产品用 `tools/scaffold.py` 生成。
 
-## 2. 创建产品目录
+## 2. 用 scaffold 生成产品目录
 
-产品代码放在：
+```powershell
+python tools\scaffold.py new my_app --display-name "My App" --org-name "My Org" --org-domain "my-org.com"
+```
+
+生成 `app/my_app/`，内容来自 `app/template_app`，并自动替换：
+
+- 目录名、头文件保护宏、引用路径：`template_app` → `my_app`
+- 配置文件名、翻译前缀：`qt_desktop_template` → `my_app`
+- 显示名、组织名、组织域名
+
+生成后检查 `app/my_app/ProductOptions.cmake`，确认产品身份信息；版本号在根 `CMakeLists.txt` 的 `project(...)` 中维护。
+
+常用参数：`--display-name`、`--org-name`、`--org-domain`、`--config-prefix`（配置/翻译前缀，默认等于产品名）、`--source`（源产品目录，默认 `app/template_app`）、`--force`、`--dry-run`。
+
+## 3. 产品选项
+
+模板通过 CMake 变量描述产品信息，共享默认值在 `cmake/ProjectOptions.cmake`：
 
 ```text
-app/<product_name>/
-```
-
-产品目录应至少包含：
-
-```text
-app/<product_name>/CMakeLists.txt
-app/<product_name>/main.cpp
-```
-
-可选：
-
-```text
-app/<product_name>/resources/
-app/<product_name>/tests/
-```
-
-当前仓库的共享默认值在 `cmake/ProjectOptions.cmake`。如果产品需要覆盖应用名、组织名、配置文件名、翻译前缀、日志开关等默认值，通过 CMake cache 变量或 `tools/*.py --define KEY=VALUE` 传入。
-
-## 3. 设置产品选项
-
-模板通过 CMake cache 变量描述产品信息：
-
-```cmake
 APP_DISPLAY_NAME
 APP_ORGANIZATION_NAME
 APP_ORGANIZATION_DOMAIN
 APP_CONFIG_FILE_NAME
 APP_TRANSLATION_PREFIX
-APP_PRODUCT_SOURCE_DIR
+APP_PRODUCT_DIR
 APP_LOG_LEVEL
 APP_LOG_CONSOLE
 ```
 
-这些变量是模板接口，可以保留 `APP_` 前缀。具体默认值应该替换成新产品自己的值。
-
-示例：
+产品目录里的 `ProductOptions.cmake` 会在根 `CMakeLists.txt` 中（`ProjectOptions.cmake` 之后）被自动 include，用普通 `set()` 覆盖模板默认值。这样每个产品可以有自己的身份，不动共享文件。
 
 ```cmake
-set(APP_DISPLAY_NAME "Example App" CACHE STRING "Human-readable application name")
-set(APP_ORGANIZATION_NAME "Example Org" CACHE STRING "Organization name used by the application")
-set(APP_CONFIG_FILE_NAME "Example-App.ini" CACHE STRING "INI file name written next to the executable")
-set(APP_TRANSLATION_PREFIX "example_app" CACHE STRING "Translation file prefix")
-set(APP_PRODUCT_SOURCE_DIR "app/example_app" CACHE PATH "Active product application directory")
-set(APP_LOG_LEVEL "INFO" CACHE STRING "Application log level")
-set(APP_LOG_CONSOLE OFF CACHE BOOL "Enable application console log sink")
+# app/my_app/ProductOptions.cmake
+set(APP_DISPLAY_NAME "My App")
+set(APP_ORGANIZATION_NAME "My Org")
+set(APP_ORGANIZATION_DOMAIN "my-org.com")
+set(APP_CONFIG_FILE_NAME "my_app.ini")
+set(APP_TRANSLATION_PREFIX "my_app")
 ```
+
+`APP_PRODUCT_DIR` 在 include 产品文件之前解析，不要在产品文件里覆盖它；切换当前产品就在根 `CMakeLists.txt` 里改这一个变量。
 
 ## 4. 配置本机 Kit
 
-复制示例：
+模板支持 Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），默认用 Qt 5.15.2 构建 x64。复制示例并按本机 Qt 修改：
 
 ```powershell
 Copy-Item tools\kits.example.json tools\kits.local.json
 ```
 
-按本机 Qt 安装修改：
-
 ```json
 {
-  "qt5_15_2_msvc2019_x86": {
+  "qt5_15_2_msvc2019_x64": {
     "qtver": "qt5_15_2",
-    "qtDir": "C:/Qt/5.15.2/msvc2019",
+    "qtDir": "C:/Qt/5.15.2/msvc2019_64",
     "toolchain": "msvc",
-    "arch": "x86",
+    "arch": "x64",
     "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
   }
 }
 ```
 
-字段说明：
-
-- `qtver`: 用于生成细化 preset 名。
-- `qtDir`: Qt kit 根目录。
-- `toolchain`: `msvc` 或 `mingw`。
-- `arch`: `x86` 或 `x64`。
-- `compilerBinDir`: MinGW kit 需要。
-- `buildTypes`: 允许生成的 build type。
+字段：`qtver`（preset 命名）、`qtDir`（Qt 根目录）、`toolchain`（固定 `msvc`）、`arch`（`x86`/`x64`）、`buildTypes`（允许的 build type）。
 
 ## 5. 生成本机 CMakeUserPresets
 
@@ -146,55 +125,52 @@ Copy-Item tools\kits.example.json tools\kits.local.json
 python tools\presets.py generate
 ```
 
-生成文件：
+生成 `CMakeUserPresets.json`（本机生成物，已被 `.gitignore` 忽略）。
 
-```text
-CMakeUserPresets.json
-```
-
-该文件是本机生成物，应该被 `.gitignore` 忽略。
-
-## 6. 构建和测试
-
-构建：
+## 6. 构建、测试、安装、运行
 
 ```powershell
-python tools\build.py --kit qt5_15_2_msvc2019_x86-debug --skip-tests
+python tools\build.py --kit qt5_15_2_msvc2019_x64-debug        # 构建 + non-UI 测试
+python tools\test.py --kit qt5_15_2_msvc2019_x64-debug          # 只跑测试
+python tools\run.py --kit qt5_15_2_msvc2019_x64-debug           # 运行
+python tools\install.py --kit qt5_15_2_msvc2019_x64-release --install-dir release\staging\my_app
 ```
 
-测试：
+`tools\test.py` 默认排除 `ui` 标签；`--include-ui` 可包含。
+
+## 7. 翻译
+
+产品目录带 `translations/<prefix>_zh-CN.ts` 示例。流程：
 
 ```powershell
-python tools\test.py --kit qt5_15_2_msvc2019_x86-debug
+python tools\update_translations.py --kit qt5_15_2_msvc2019_x64   # lupdate 同步 .ts
+python tools\build_translations.py --kit qt5_15_2_msvc2019_x64    # lrelease 生成 .qm
+python tools\check_translations.py --fail-on-unfinished           # 检查完成度
 ```
 
-安装和部署：
+## 8. 发布
 
 ```powershell
-python tools\install.py --kit qt5_15_2_msvc2019_x86-release --install-dir release\staging\example_app --skip-tests
+python tools\release.py --version 1.0.0 --kit qt5_15_2_msvc2019_x64-release
 ```
 
-运行：
+- 版本必须与根 `CMakeLists.txt` 的 `project(...)` 一致。
+- 只接受 Release kit；默认要求工作区干净（`--allow-dirty` 仅本地预览）。
+- Windows 生成 `release/<AppName>-<version>-<arch>.zip` 和 `-Setup.exe`（NSIS 用户级绿色安装）。
+- 需要注册文件关联时：`--file-assoc-ext .myapp`（NSIS 安装器可选注册，默认不注册）。
+- macOS 生成 `.zip` 和 `.dmg`。
+- 脚本打印后续手动 `git tag` / `git push` 命令，不自动打 tag。
 
-```powershell
-python tools\run.py --kit qt5_15_2_msvc2019_x86-debug
-```
-
-## 7. 保持模板边界
+## 9. 保持模板边界
 
 可以放进模板：
 
-- 通用 Qt 应用基础设施。
-- 通用 CMake helper。
-- 通用 Python 工程脚本。
-- 通用测试 helper。
+- 通用 Qt 应用基础设施（`base/`）。
+- 通用 CMake helper、Python 工程脚本、测试 helper。
 - 通用文档和复用指南。
 
 不要放进模板：
 
-- 产品业务模块。
-- 产品协议、文件格式、控制器配置。
-- 产品设计图。
-- 产品 handoff 记录。
-- 本机 `CMakeUserPresets.json`。
-- 本机 `tools/kits.local.json`。
+- 产品业务模块、协议、文件格式、硬件配置。
+- 产品设计图、产品 handoff 记录。
+- 本机 `CMakeUserPresets.json`、`tools/kits.local.json`。

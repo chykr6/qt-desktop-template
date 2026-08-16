@@ -31,7 +31,7 @@ APP_LOG_CONSOLE
 
 这些是模板接口，不是业务配置。新产品复用模板时应替换这些值，但不应把产品专用 key 或产品功能开关下沉到 `base`。
 
-`APP_PRODUCT_SOURCE_DIR` 只用于顶层工程选择当前产品目录，不会编译进 `qt_base`。
+`APP_PRODUCT_DIR` 只用于顶层工程选择当前产品目录（相对仓库根，例如 `app/template_app`），不会编译进 `qt_base`。
 
 ## 代码职责
 
@@ -96,5 +96,5 @@ test_app_base_widget_metrics
 推荐命令：
 
 ```powershell
-python tools\test.py --kit qt5_15_2_msvc2019_x86-debug --label base
+python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --label base
 ```

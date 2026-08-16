@@ -1,23 +1,23 @@
-# Third-Party Sources
+# 第三方源码
 
-Place local third-party source trees here.
+本地第三方源码树放在这里。模板已内置 `spdlog` 和 `nlohmann_json`，不需要再下载。
 
 ## spdlog
 
-Download `spdlog` source and place the extracted tree at:
+如果改用别处维护的 `spdlog` 源码，解压到：
 
 ```text
 third_party/spdlog/
 ```
 
-The directory must contain `CMakeLists.txt`, for example:
+目录必须包含 `CMakeLists.txt`，例如：
 
 ```text
 third_party/spdlog/CMakeLists.txt
 third_party/spdlog/include/spdlog/spdlog.h
 ```
 
-If the source is kept somewhere else, configure CMake with:
+如果源码放在其他位置，用 CMake 变量指向它：
 
 ```powershell
 cmake -B build-msvc -G Ninja -DSPDLOG_SOURCE_DIR="X:/path/to/spdlog"

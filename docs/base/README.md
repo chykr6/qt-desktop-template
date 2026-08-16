@@ -1,6 +1,6 @@
 # base 文档
 
-`docs/base/` 对应仓库根目录下的 `base/`、`cmake/`、`tools/` 等可复用 Qt/CMake 工程资产。
+`docs/base/` 对应仓库根目录下的 `base/`、`cmake/`、`tools/` 等可复用 Qt/CMake 工程资产。约束 agent 行为的规则在仓库根 `.agents/rules/`，不放在这里。
 
 ## 架构
 
@@ -12,8 +12,6 @@
 
 - 构建流程：`workflow/build-workflow.md`
 - 复用指南：`workflow/reuse-guide.md`
-- C++/Qt 风格：`workflow/cpp-qt-code-style.md`
-- Git 提交信息：`workflow/git-commit-message.md`
 
 ## 边界
 

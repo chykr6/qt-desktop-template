@@ -1,4 +1,4 @@
-# Git Commit Message
+# Git 提交信息规范
 
 本仓库使用 `.githooks/commit-msg` 约束提交信息，目标是让历史记录能快速看出每次提交的主题、改动内容和验证结果。
 
@@ -10,17 +10,24 @@
 git config core.hooksPath .githooks
 ```
 
+## 语言
+
+默认提交信息使用中文：
+
+- 标题摘要和正文都用中文描述。
+- `type`（`feat`、`fix`、`docs` 等）和 `scope` 是 Conventional Commits 结构关键字，保持英文小写。
+- `scope` 只用小写字母、数字和 `-`（hook 限制）。
+
 ## 格式
 
 提交信息使用 Conventional Commits 标题，正文使用连续 bullet：
 
 ```text
-feat(scope): concise summary
+feat(template): 新增 .agents 目录承载 agent 上下文与规则
 
-- First detail item.
-- Second detail item that is long enough to wrap onto the next line with
-  two-space indentation.
-- Verify with python tools\test.py --kit qt5_15_2_msvc2019_x64-debug.
+- 移除 docs/current 动态状态机制，进度改用 git log 追溯。
+- 规则迁移到 .agents/rules/，新增 git 工作流约定。
+- 验证：python tools\test.py --kit qt5_15_2_msvc2019_x64-debug 全部通过。
 ```
 
 允许的 type：
@@ -37,7 +44,7 @@ feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
 - 如果有正文，第 2 行必须为空行。
 - 正文从第 3 行开始只能使用 `- ` bullet，或两个空格缩进的续行。
 - bullet 必须连续书写，中间不插空行，也不夹普通段落。
-- 正文每行不超过 80 列；超过时在词边界换行，续行用两个空格缩进。
+- 正文每行不超过 80 个字符；超过时在词边界换行，续行用两个空格缩进。
 - 不在同一行写多个 bullet。
 
 ## Agent 提交要求
@@ -61,12 +68,12 @@ Agent 只有在用户明确要求提交时才执行 `git commit`。
 示例：
 
 ```text
-fix(editor): keep secondary view settings consistent
+fix(editor): 修复次视图设置与主视图不一致的问题
 
-- Keep secondary view settings consistent with the primary view.
-- Update the related workflow and non-UI test coverage.
-- Verify with python tools\test.py --kit qt5_15_2_msvc2019_x64-debug.
-- Leave platform-specific manual acceptance for the owning product team.
+- 次视图设置改为跟随主视图保持一致。
+- 更新相关工作流并补充 non-UI 测试覆盖。
+- 验证：python tools\test.py --kit qt5_15_2_msvc2019_x64-debug 全部通过。
+- 平台相关的手动验收留给对应产品团队。
 ```
 
 ## Hook 边界

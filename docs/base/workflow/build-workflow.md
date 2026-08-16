@@ -9,7 +9,7 @@ tools/kits.local.json  本机 Qt/编译器 Kit
 tools/*.py             跨平台批量入口
 ```
 
-模板日常开发建议优先使用一套可用的 64 位 Debug kit：
+模板日常开发默认用 Qt 5.15.2 构建 x64（代码同时兼容 Qt 6.8.3）：
 
 ```text
 qt5_15_2_msvc2019_x64-debug
@@ -18,7 +18,7 @@ qt5_15_2_msvc2019_x64-debug
 模板级 C++/Qt 代码风格见：
 
 ```text
-docs/base/workflow/cpp-qt-code-style.md
+.agents/rules/cpp-qt-code-style.md
 ```
 
 ## 1. CMakePresets.json
@@ -55,10 +55,19 @@ qtapp-minsizerel
 tools/kits.local.json
 ```
 
+模板支持矩阵：Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），编译器都用 Qt 套件自带的 MSVC 环境。
+
 示例：
 
 ```json
 {
+  "qt5_15_2_msvc2019_x64": {
+    "qtver": "qt5_15_2",
+    "qtDir": "C:/Qt/5.15.2/msvc2019_64",
+    "toolchain": "msvc",
+    "arch": "x64",
+    "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
+  },
   "qt5_15_2_msvc2019_x86": {
     "qtver": "qt5_15_2",
     "qtDir": "C:/Qt/5.15.2/msvc2019",
@@ -66,31 +75,28 @@ tools/kits.local.json
     "arch": "x86",
     "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
   },
-  "qt5_15_2_mingw81_x64": {
-    "qtver": "qt5_15_2",
-    "qtDir": "C:/Qt/5.15.2/mingw81_64",
-    "toolchain": "mingw",
+  "qt6_8_3_msvc2022_x64": {
+    "qtver": "qt6_8_3",
+    "qtDir": "C:/Qt/6.8.3/msvc2022_64",
+    "toolchain": "msvc",
     "arch": "x64",
-    "compilerBinDir": "C:/Qt/Tools/mingw810_64/bin",
     "buildTypes": ["Debug", "Release", "RelWithDebInfo", "MinSizeRel"]
   }
 }
 ```
 
-Kit key 命名建议：
+Kit key 命名：
 
 ```text
 <qtver>_<compiler>_<arch>
 ```
 
-例如：
+目标 kit：
 
 ```text
+qt5_15_2_msvc2019_x64
 qt5_15_2_msvc2019_x86
-qt5_15_2_mingw81_x64
 qt6_8_3_msvc2022_x64
-qt5_15_2_clang_64
-qt6_8_3_macos_arm64
 ```
 
 ## 3. 生成 CMakeUserPresets.json
@@ -210,7 +216,7 @@ python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --build-dir E:\builds\exa
 安装并部署 Qt 运行时：
 
 ```powershell
-python tools\install.py --kit qt5_15_2_msvc2019_x86-release --install-dir release\staging\example_app --skip-tests
+python tools\install.py --kit qt5_15_2_msvc2019_x64-release --install-dir release\staging\example_app --skip-tests
 ```
 
 常用参数：

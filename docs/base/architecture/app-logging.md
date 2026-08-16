@@ -75,7 +75,7 @@ Windows 上需要注意：如果 executable 使用 `WIN32` GUI 子系统，即�
 可以在构建时覆盖：
 
 ```powershell
-python tools\build.py --kit qt5_15_2_msvc2019_x86-debug --define APP_LOG_LEVEL=INFO --define APP_LOG_CONSOLE=OFF --skip-tests
+python tools\build.py --kit qt5_15_2_msvc2019_x64-debug --define APP_LOG_LEVEL=INFO --define APP_LOG_CONSOLE=OFF --skip-tests
 ```
 
 产品入口不解析日志命令行参数；`main.cpp` 只调用 `AppBaseFileLogger::install(...)`。
@@ -166,7 +166,7 @@ base 层能稳定做到：
 base 层日志 API 由以下测试覆盖：
 
 ```powershell
-python tools\test.py --kit qt5_15_2_msvc2019_x86-debug --label base
+python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --label base
 ```
 
 当前覆盖点：
