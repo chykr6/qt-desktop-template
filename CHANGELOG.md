@@ -17,6 +17,8 @@
 - 补齐 `.clangd`；重写 `reuse-guide.md` 为新项目起步指南；更新 AGENTS.md、README。
 - 提交信息默认改为中文：标题摘要和正文都用中文；`commit-msg` hook 重写为按字符计数，支持中文提交。
 - 统一 Qt 支持矩阵：Qt 5.15.2（x64 / x86）与 Qt 6.8.3（x64），默认 Qt 5.15.2 x64；编译器用 Qt 套件自带的 MSVC 环境，所有文档/示例/CI 对齐该约定。
+- 修复产品选项覆盖与 Windows 资源版本：日志派生值改为在加载产品 `ProductOptions.cmake` 后统一计算；`app_icon.rc` 的版本号、产品名、版权由 CMake 注入；修正多架构构建与 `--define` 传递链路。
+- 完善 agent 上下文与文档边界：新增 `.agents/context/`（工程地图、不变量、术语表）、`docs/base/documentation-boundaries.md`、`docs/base/templates/project-readme.md`，以及 TODO/FIXME 与文档规则。
 
 ## 0.1.0
 

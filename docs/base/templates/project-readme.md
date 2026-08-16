@@ -32,8 +32,8 @@ python tools\presets.py generate
 ### 构建和测试
 
 ```powershell
-python tools\build.py --kit <kit>-debug --define APP_PRODUCT_DIR=app\<产品目录>
-python tools\test.py --kit <kit>-debug --define APP_PRODUCT_DIR=app\<产品目录>
+python tools\build.py --kit <kit>-debug --define APP_PRODUCT_DIR=app/<产品目录>
+python tools\test.py --kit <kit>-debug --define APP_PRODUCT_DIR=app/<产品目录>
 ```
 
 默认只运行 non-UI 测试。UI 测试由产品团队手动验收。
@@ -57,7 +57,7 @@ python tools\test.py --kit <kit>-debug --define APP_PRODUCT_DIR=app\<产品目�
 ## 发布
 
 ```powershell
-python tools\release.py --version <版本号> --kit <kit>-release --define APP_PRODUCT_DIR=app\<产品目录>
+python tools\release.py --version <版本号> --kit <kit>-release --define APP_PRODUCT_DIR=app/<产品目录>
 ```
 
 发布前请确认版本号、non-UI 测试、安装包内容和产品手动验收结果。

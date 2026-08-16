@@ -101,6 +101,13 @@ APP_LOG_OWN_CONSOLE
 
 `APP_PRODUCT_DIR` 相对路径以仓库根目录为基准，也可以传绝对路径。产品版本号维护在根 `CMakeLists.txt` 的 `project(...)` 调用中。
 
+复用后 `APP_PRODUCT_DIR` 的默认值仍是 `app/template_app`。删除 `app/template_app/` 后，二选一：
+
+- 推荐：把 `cmake/ProjectOptions.cmake` 里的 `APP_PRODUCT_DIR` 默认值改成 `app/<product>`，后续构建、测试、发布命令都不用再传 `--define`。注意 `APP_PRODUCT_DIR` 是 CMake cache 变量，已存在的构建目录会继续缓存旧值；改默认值后必须重新配置——用 `python tools\build.py --kit <kit>-debug --clean`，或直接删除旧 `build/` 目录，否则仍会指向已删除的 `app/template_app`。
+- 临时：每次 `build/test/install/release` 都显式带 `--define APP_PRODUCT_DIR=app/<product>`（本文第 6、9 节的示例采用这种方式，避免改动共享文件）。
+
+无论选哪种，只要某次漏掉 `--define` 或没改默认值，都会回退到 `app/template_app` 并导致构建失败。
+
 ## 5. 配置本机 Kit
 
 模板支持 Qt 5.15.2（x64 / x86）和 Qt 6.8.3（x64），默认使用 Qt 5.15.2 x64。复制示例并按本机路径修改：
@@ -136,8 +143,8 @@ python tools\presets.py generate
 选择新产品目录：
 
 ```powershell
-python tools\build.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=app\my_app
-python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=app\my_app
+python tools\build.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=app/my_app
+python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=app/my_app
 ```
 
 默认只运行 non-UI 测试。UI 测试由产品团队手动验收；需要明确执行时再加 `--include-ui`。
@@ -146,7 +153,7 @@ python tools\test.py --kit qt5_15_2_msvc2019_x64-debug --define APP_PRODUCT_DIR=
 
 ```powershell
 python tools\run.py --kit qt5_15_2_msvc2019_x64-debug
-python tools\install.py --kit qt5_15_2_msvc2019_x64-release --install-dir release\staging\my_app --define APP_PRODUCT_DIR=app\my_app
+python tools\install.py --kit qt5_15_2_msvc2019_x64-release --install-dir release/staging/my_app --define APP_PRODUCT_DIR=app/my_app
 ```
 
 如果使用非默认构建目录，通过 `--build-dir` 指定已有构建树，不要修改共享 preset。
@@ -174,7 +181,7 @@ docs/products/my_app/
 ## 9. 发布
 
 ```powershell
-python tools\release.py --version 1.0.0 --kit qt5_15_2_msvc2019_x64-release --define APP_PRODUCT_DIR=app\my_app
+python tools\release.py --version 1.0.0 --kit qt5_15_2_msvc2019_x64-release --define APP_PRODUCT_DIR=app/my_app
 ```
 
 发布脚本默认要求工作区干净，并先运行 non-UI 测试。Windows 生成便携 zip 和 NSIS 安装包，macOS 生成 zip 和 dmg。脚本不会自动创建 tag 或推送。

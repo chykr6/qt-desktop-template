@@ -179,7 +179,7 @@ cmake --build --preset qt5_15_2_msvc2019_x64-debug
 - `--deploy`: Windows 下运行 Qt deploy。
 - `--dry-run`: 只打印命令。
 
-生成了非默认产品时，把 `--define APP_PRODUCT_DIR=app\my_app` 同时传给 `build.py`、`test.py`、`install.py` 或 `release.py`；`test.py` 只有在显式传入 `--define` 时才会先重新配置构建树。
+生成了非默认产品时，把 `--define APP_PRODUCT_DIR=app/my_app` 同时传给 `build.py`、`test.py`、`install.py` 或 `release.py`；`test.py` 只有在显式传入 `--define` 时才会先重新配置构建树。
 
 ## 5. test.py
 
