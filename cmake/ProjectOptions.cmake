@@ -3,8 +3,14 @@ set(APP_ORGANIZATION_NAME "Example Organization" CACHE STRING "Organization name
 set(APP_ORGANIZATION_DOMAIN "example.org" CACHE STRING "Organization domain used by the application")
 set(APP_CONFIG_FILE_NAME "qt_desktop_template.ini" CACHE STRING "INI file name written next to the executable")
 set(APP_TRANSLATION_PREFIX "qt_desktop_template" CACHE STRING "Translation file prefix, for example qt_desktop_template_en.qm")
-set(APP_PRODUCT_SOURCE_DIR "${CMAKE_SOURCE_DIR}/app/template_app" CACHE PATH "Active product application directory")
-set(APP_PRODUCT_DIR "${APP_PRODUCT_SOURCE_DIR}" CACHE PATH "Deprecated alias for APP_PRODUCT_SOURCE_DIR")
+set(APP_PRODUCT_DIR "app/template_app" CACHE PATH "Active product application directory relative to the repository root")
+
+if(IS_ABSOLUTE "${APP_PRODUCT_DIR}")
+    set(APP_PRODUCT_SOURCE_DIR "${APP_PRODUCT_DIR}")
+else()
+    set(APP_PRODUCT_SOURCE_DIR "${CMAKE_SOURCE_DIR}/${APP_PRODUCT_DIR}")
+endif()
+get_filename_component(APP_PRODUCT_SOURCE_DIR "${APP_PRODUCT_SOURCE_DIR}" ABSOLUTE)
 
 if(NOT DEFINED APP_LOG_LEVEL)
     if(CMAKE_BUILD_TYPE MATCHES "^(Release|MinSizeRel)$")
@@ -46,8 +52,6 @@ if(APP_LOG_OWN_CONSOLE)
 else()
     set(APP_LOG_OWN_CONSOLE_DEFINE 0)
 endif()
-
-get_filename_component(APP_PRODUCT_SOURCE_DIR "${APP_PRODUCT_SOURCE_DIR}" ABSOLUTE)
 
 set(APP_WINDOWS_RESOURCES)
 if(WIN32)

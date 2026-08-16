@@ -1,0 +1,9 @@
+/* Template application stylesheet. Products can replace this file or load
+   their own QSS through AppBaseStyle / applyApplicationStyle in main.cpp. */
+QMainWindow {
+    background: palette(window);
+}
+
+QMenuBar {
+    background: palette(window);
+}

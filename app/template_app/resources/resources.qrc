@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/">
+        <file>style.qss</file>
+        <file>icons/template_app.svg</file>
+        <file>i18n/template_app_zh-CN.qm</file>
+    </qresource>
+</RCC>

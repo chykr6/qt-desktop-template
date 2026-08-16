@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(qt_desktop_template VERSION 0.1.0 LANGUAGES CXX)
+project(qt_desktop_template VERSION 0.2.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CTest)
@@ -35,7 +35,11 @@ find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Widgets Test)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Widgets Test)
 
 if(NOT EXISTS "${APP_PRODUCT_SOURCE_DIR}/CMakeLists.txt")
-    message(FATAL_ERROR "APP_PRODUCT_SOURCE_DIR must point to an application directory with CMakeLists.txt: ${APP_PRODUCT_SOURCE_DIR}")
+    message(FATAL_ERROR "APP_PRODUCT_DIR must point to an application directory with CMakeLists.txt: ${APP_PRODUCT_SOURCE_DIR}")
+endif()
+
+if(EXISTS "${APP_PRODUCT_SOURCE_DIR}/ProductOptions.cmake")
+    include("${APP_PRODUCT_SOURCE_DIR}/ProductOptions.cmake")
 endif()
 
 add_subdirectory(third_party)
@@ -51,7 +55,23 @@ if(BUILD_TESTING)
     get_property(QT_TEMPLATE_TEST_TARGETS GLOBAL PROPERTY QT_TEMPLATE_TEST_TARGETS)
     get_property(QT_TEMPLATE_BASE_TEST_TARGETS GLOBAL PROPERTY QT_TEMPLATE_BASE_TEST_TARGETS)
     get_property(QT_TEMPLATE_APP_TEST_TARGETS GLOBAL PROPERTY QT_TEMPLATE_APP_TEST_TARGETS)
-    add_custom_target(check COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure DEPENDS ${QT_TEMPLATE_TEST_TARGETS} WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
-    add_custom_target(check_base COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -L base DEPENDS ${QT_TEMPLATE_BASE_TEST_TARGETS} WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
-    add_custom_target(check_app COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -L app DEPENDS ${QT_TEMPLATE_APP_TEST_TARGETS} WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" USES_TERMINAL)
+
+    add_custom_target(check
+        COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure
+        DEPENDS ${QT_TEMPLATE_TEST_TARGETS}
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+        USES_TERMINAL
+    )
+    add_custom_target(check_base
+        COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -L base
+        DEPENDS ${QT_TEMPLATE_BASE_TEST_TARGETS}
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+        USES_TERMINAL
+    )
+    add_custom_target(check_app
+        COMMAND "${CMAKE_CTEST_COMMAND}" --output-on-failure -L app
+        DEPENDS ${QT_TEMPLATE_APP_TEST_TARGETS}
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+        USES_TERMINAL
+    )
 endif()

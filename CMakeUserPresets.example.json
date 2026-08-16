@@ -2,32 +2,32 @@
   "version": 5,
   "configurePresets": [
     {
-      "name": "qt5_15_2_msvc2019_x86-debug",
+      "name": "qt5_15_2_msvc2019_x64-debug",
       "inherits": ["qtapp-base", "qtapp-debug"],
-      "displayName": "qt5_15_2_msvc2019_x86 Debug",
-      "binaryDir": "${sourceDir}/build/qt5_15_2_msvc2019_x86-Debug",
+      "displayName": "qt5_15_2_msvc2019_x64 Debug",
+      "binaryDir": "${sourceDir}/build/qt5_15_2_msvc2019_x64-Debug",
       "cacheVariables": {
-        "CMAKE_PREFIX_PATH": "C:/Qt/5.15.2/msvc2019"
+        "CMAKE_PREFIX_PATH": "C:/Qt/5.15.2/msvc2019_64"
       }
     }
   ],
   "buildPresets": [
     {
-      "name": "qt5_15_2_msvc2019_x86-debug",
-      "configurePreset": "qt5_15_2_msvc2019_x86-debug"
+      "name": "qt5_15_2_msvc2019_x64-debug",
+      "configurePreset": "qt5_15_2_msvc2019_x64-debug"
     }
   ],
   "testPresets": [
     {
-      "name": "qt5_15_2_msvc2019_x86-debug",
-      "configurePreset": "qt5_15_2_msvc2019_x86-debug",
+      "name": "qt5_15_2_msvc2019_x64-debug",
+      "configurePreset": "qt5_15_2_msvc2019_x64-debug",
       "output": {
         "outputOnFailure": true
       }
     },
     {
-      "name": "qt5_15_2_msvc2019_x86-debug-non-ui",
-      "configurePreset": "qt5_15_2_msvc2019_x86-debug",
+      "name": "qt5_15_2_msvc2019_x64-debug-non-ui",
+      "configurePreset": "qt5_15_2_msvc2019_x64-debug",
       "output": {
         "outputOnFailure": true
       },
